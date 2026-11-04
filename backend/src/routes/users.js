@@ -100,6 +100,30 @@ router.get('/:id/password', authenticate, authorize('admin'), async (req, res, n
   } catch (err) { next(err); }
 });
 
+// PUT /api/users/:id/password — admin set/reset a user's password
+router.put('/:id/password', authenticate, authorize('admin'), async (req, res, next) => {
+  try {
+    const { password } = req.body;
+    if (!password || String(password).length < 6) {
+      return res.status(400).json({ success: false, message: 'password must be at least 6 characters' });
+    }
+
+    const user = await User.findById(req.params.id);
+    if (!user) return res.status(404).json({ success: false, message: 'User not found' });
+
+    user.password = String(password);
+    user.plain_password = String(password);
+    await user.save();
+
+    res.json({
+      success: true,
+      message: 'Password updated',
+      email: user.email,
+      password: user.plain_password,
+    });
+  } catch (err) { next(err); }
+});
+
 // ── Role Management ──────────────────────────────────────────────────────────
 router.get('/:id/roles', authenticate, authorizeRoleManagement, getUserRoles);
 router.put('/:id/roles', authenticate, authorizeRoleManagement, updateUserRoles);

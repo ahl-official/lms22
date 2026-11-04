@@ -62,6 +62,7 @@ router.post('/register', authenticate, authorize('admin', 'trainer'), async (req
       name,
       email,
       password,
+      plain_password: password,
       phone: phone || null,
       roles: [role],   // FIX: set roles array — pre-save hook syncs role from roles[0]
       department_ids: department_ids || [],
