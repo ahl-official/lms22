@@ -7,6 +7,7 @@ import {
   coursesAPI, testsAPI, attemptsAPI, enrollmentsAPI,
   modulesAPI, lessonsAPI, lessonProgressAPI, rolePlayAPI,
 } from '../../services/api'
+import { useAuthStore } from '../../store/authStore'
 import VideoPlayer from '../../components/VideoPlayer'
 import TestTaker from '../../components/TestTaker'
 import LessonAINotes from '../../components/LessonAINotes'
@@ -22,6 +23,8 @@ import toast from 'react-hot-toast'
 // ── Lesson content area ────────────────────────────────────────────────────────
 function LessonContent({ lesson, onComplete, onVideoEnd }) {
   const qc = useQueryClient()
+  const { user } = useAuthStore()
+  const isVishal = (user?.email || '').trim().toLowerCase() === 'vishal@lms.com'
   const hasQuiz = lesson.quiz_questions?.length > 0
   const hasTest = !!lesson.test_id
   const contentUrl = lesson.content_url || lesson.video_url
@@ -29,7 +32,7 @@ function LessonContent({ lesson, onComplete, onVideoEnd }) {
   const hasContent = !!contentUrl
   const hasVideo = hasContent && contentType === 'video'
   const isDriveContent = lesson.content_source === 'google_drive' || /drive\.google\.com/i.test(contentUrl || '')
-  const requiresDriveTimer = !lesson.is_completed && isDriveContent && !hasQuiz && !hasTest
+  const requiresDriveTimer = isVishal && !lesson.is_completed && isDriveContent && !hasQuiz && !hasTest
   const hasText = !!lesson.text_content
   const hasNotes = !!lesson.study_notes
   const hasAI = lesson.transcript_status === 'ready'
@@ -83,13 +86,13 @@ function LessonContent({ lesson, onComplete, onVideoEnd }) {
     return () => clearInterval(interval)
   }, [lesson._id, requiresDriveTimer]) // eslint-disable-line
 
-  // Auto-complete text/notes-only lessons (non-Drive)
+  // Auto-complete text/notes-only lessons (or non-Vishal Drive lessons)
   useEffect(() => {
-    if (!lesson.is_completed && !hasVideo && !isDriveContent && !hasQuiz && !hasTest && (hasContent || hasText || hasNotes)) {
+    if (!lesson.is_completed && !hasVideo && !requiresDriveTimer && !hasQuiz && !hasTest && (hasContent || hasText || hasNotes)) {
       const t = setTimeout(() => onComplete(null), 1500)
       return () => clearTimeout(t)
     }
-  }, [lesson._id, hasContent, hasVideo, isDriveContent, hasQuiz, hasTest, hasText, hasNotes]) // eslint-disable-line
+  }, [lesson._id, hasContent, hasVideo, requiresDriveTimer, hasQuiz, hasTest, hasText, hasNotes]) // eslint-disable-line
 
   if (!availableTabs.length) return (
     <div className="card text-center py-16 text-gray-400">
