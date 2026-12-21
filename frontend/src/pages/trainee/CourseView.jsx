@@ -28,6 +28,8 @@ function LessonContent({ lesson, onComplete, onVideoEnd }) {
   const contentType = lesson.content_type || (['youtube', 'gumlet'].includes(lesson.video_source) ? 'video' : 'unknown')
   const hasContent = !!contentUrl
   const hasVideo = hasContent && contentType === 'video'
+  const isDriveContent = lesson.content_source === 'google_drive' || /drive\.google\.com/i.test(contentUrl || '')
+  const requiresDriveTimer = !lesson.is_completed && isDriveContent && !hasQuiz && !hasTest
   const hasText = !!lesson.text_content
   const hasNotes = !!lesson.study_notes
   const hasAI = lesson.transcript_status === 'ready'
@@ -51,6 +53,8 @@ function LessonContent({ lesson, onComplete, onVideoEnd }) {
 
   const [tab, setTab] = useState(availableTabs[0]?.key || 'learn')
   const [rolePlayLanguage, setRolePlayLanguage] = useState('en')
+  const DRIVE_MIN_VIEW_SECONDS = 15 * 60
+  const [driveSecondsLeft, setDriveSecondsLeft] = useState(() => (requiresDriveTimer ? DRIVE_MIN_VIEW_SECONDS : 0))
 
   useEffect(() => {
     if (!availableTabs.some(t => t.key === tab)) {
@@ -58,13 +62,34 @@ function LessonContent({ lesson, onComplete, onVideoEnd }) {
     }
   }, [lesson._id, availableTabs.map(t => t.key).join('|')]) // eslint-disable-line
 
-  // Auto-complete text/notes-only lessons
+  // Enforce 15-minute active viewing timer for Google Drive lessons without assessments
   useEffect(() => {
-    if (!lesson.is_completed && !hasVideo && !hasQuiz && !hasTest && (hasContent || hasText || hasNotes)) {
+    if (!requiresDriveTimer) {
+      setDriveSecondsLeft(0)
+      return
+    }
+    setDriveSecondsLeft(DRIVE_MIN_VIEW_SECONDS)
+    const interval = setInterval(() => {
+      if (document.visibilityState !== 'visible') return
+      setDriveSecondsLeft(prev => {
+        if (prev <= 1) {
+          clearInterval(interval)
+          onComplete(null)
+          return 0
+        }
+        return prev - 1
+      })
+    }, 1000)
+    return () => clearInterval(interval)
+  }, [lesson._id, requiresDriveTimer]) // eslint-disable-line
+
+  // Auto-complete text/notes-only lessons (non-Drive)
+  useEffect(() => {
+    if (!lesson.is_completed && !hasVideo && !isDriveContent && !hasQuiz && !hasTest && (hasContent || hasText || hasNotes)) {
       const t = setTimeout(() => onComplete(null), 1500)
       return () => clearTimeout(t)
     }
-  }, [lesson._id, hasContent, hasVideo, hasQuiz, hasTest, hasText, hasNotes]) // eslint-disable-line
+  }, [lesson._id, hasContent, hasVideo, isDriveContent, hasQuiz, hasTest, hasText, hasNotes]) // eslint-disable-line
 
   if (!availableTabs.length) return (
     <div className="card text-center py-16 text-gray-400">
@@ -108,6 +133,22 @@ function LessonContent({ lesson, onComplete, onVideoEnd }) {
 
       {tab === 'learn' && (
         <div className="space-y-4">
+          {requiresDriveTimer && driveSecondsLeft > 0 && (
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 flex items-center justify-between gap-4">
+              <div className="flex items-center gap-2.5 text-sm text-amber-800">
+                <Clock size={16} className="text-amber-600 flex-shrink-0" />
+                <span>
+                  Minimum viewing time: <strong className="font-mono">{String(Math.floor(driveSecondsLeft / 60)).padStart(2, '0')}:{String(driveSecondsLeft % 60).padStart(2, '0')}</strong> remaining to mark this lesson complete
+                </span>
+              </div>
+              <div className="w-28 h-2 bg-amber-200 rounded-full overflow-hidden flex-shrink-0">
+                <div
+                  className="h-full bg-amber-500 transition-all duration-1000"
+                  style={{ width: `${Math.round(((DRIVE_MIN_VIEW_SECONDS - driveSecondsLeft) / DRIVE_MIN_VIEW_SECONDS) * 100)}%` }}
+                />
+              </div>
+            </div>
+          )}
           {hasContent && (
             <div className="card">
               <VideoPlayer
