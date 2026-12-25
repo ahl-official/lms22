@@ -7,6 +7,8 @@ const { detectVideoSource, fetchTranscript } = require('../services/transcriptSe
 const { generateTest } = require('../services/aiService');
 const { getModuleCompletionSnapshot } = require('../services/courseProgressService');
 
+const ALL_MODULES_UNLOCKED_EMAILS = new Set(['mariam@lms.com']);
+
 // ── GET /api/modules/course/:courseId ─────────────────────────────────────
 router.get('/course/:courseId', authenticate, async (req, res, next) => {
     try {
@@ -71,6 +73,10 @@ router.get('/course/:courseId', authenticate, async (req, res, next) => {
             }
         }
 
+        const bypassModuleLock = ALL_MODULES_UNLOCKED_EMAILS.has(
+            (req.user.email || '').toString().trim().toLowerCase()
+        );
+
         const result = modules.map((mod, idx) => {
             const k = mod._id.toString();
             return {
@@ -78,7 +84,9 @@ router.get('/course/:courseId', authenticate, async (req, res, next) => {
                 lesson_count: totalByMod[k] || 0,
                 lessons_completed: doneByMod[k] || 0,
                 is_completed: completedSet.has(k),
-                is_locked: idx === 0 ? false : !completedSet.has(modules[idx - 1]._id.toString()),
+                is_locked: bypassModuleLock
+                    ? false
+                    : (idx === 0 ? false : !completedSet.has(modules[idx - 1]._id.toString())),
             };
         });
 
