@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Outlet, NavLink, useNavigate } from 'react-router-dom'
 import useAuth from '../../hooks/useAuth'
 import {
   LayoutDashboard, BookOpen, BarChart2,
   GraduationCap, LogOut, Menu, X, Bell,
   Tag, Mic, Settings, MessageCircle, Briefcase, TrendingUp,
-  History,
+  History, Download,
 } from 'lucide-react'
 
 const NAV = {
@@ -42,6 +42,23 @@ export default function Layout() {
   const { user, logout, primaryRole } = useAuth()
   const navigate = useNavigate()
   const [open, setOpen] = useState(false)
+  const [installPrompt, setInstallPrompt] = useState(null)
+
+  useEffect(() => {
+    const handler = (e) => {
+      e.preventDefault()
+      setInstallPrompt(e)
+    }
+    window.addEventListener('beforeinstallprompt', handler)
+    return () => window.removeEventListener('beforeinstallprompt', handler)
+  }, [])
+
+  const handleInstallApp = async () => {
+    if (!installPrompt) return
+    await installPrompt.prompt()
+    await installPrompt.userChoice
+    setInstallPrompt(null)
+  }
 
   const role = primaryRole()
   const navItems = NAV[role] || []
@@ -49,7 +66,7 @@ export default function Layout() {
   const handleLogout = () => { logout(); navigate('/login') }
 
   return (
-    <div className="flex h-screen overflow-hidden bg-gray-50">
+    <div className="flex h-[100dvh] overflow-hidden bg-gray-50">
       {open && (
         <div className="fixed inset-0 bg-black/40 z-20 lg:hidden" onClick={() => setOpen(false)} />
       )}
@@ -84,6 +101,7 @@ export default function Layout() {
               key={to}
               to={to}
               end={end}
+              onClick={() => setOpen(false)}
               className={({ isActive }) =>
                 `flex items-center gap-3 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all ${isActive
                   ? 'bg-white/15 text-white'
@@ -118,12 +136,21 @@ export default function Layout() {
       </aside>
 
       {/* Main */}
-      <div className="flex-1 flex flex-col overflow-hidden">
-        <header className="bg-white border-b border-gray-100 px-6 py-4 flex items-center gap-4 flex-shrink-0">
-          <button className="lg:hidden text-gray-500 hover:text-gray-700" onClick={() => setOpen(true)}>
+      <div className="flex-1 flex flex-col overflow-hidden min-w-0">
+        <header className="bg-white border-b border-gray-100 px-4 sm:px-6 py-3.5 sm:py-4 flex items-center gap-3 sm:gap-4 flex-shrink-0">
+          <button className="lg:hidden p-1.5 -ml-1.5 rounded-lg text-gray-500 hover:text-gray-700 hover:bg-gray-100" onClick={() => setOpen(true)} aria-label="Open menu">
             <Menu size={22} />
           </button>
+          <span className="lg:hidden font-display font-bold text-gray-800 text-base truncate">AHL Training</span>
           <div className="flex-1" />
+          {installPrompt && (
+            <button
+              onClick={handleInstallApp}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand-50 text-brand-600 hover:bg-brand-100 text-xs font-semibold transition-colors"
+            >
+              <Download size={14} /> <span className="hidden xs:inline">Install App</span>
+            </button>
+          )}
           <button className="relative w-9 h-9 rounded-xl bg-gray-100 hover:bg-gray-200 flex items-center justify-center transition-colors">
             <Bell size={17} className="text-gray-600" />
           </button>

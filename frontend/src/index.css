@@ -10,28 +10,29 @@
 }
 
 @layer base {
+  html, body { overflow-x: hidden; -webkit-tap-highlight-color: transparent; }
   body { @apply font-sans text-gray-800 bg-gray-50; }
   h1,h2,h3 { @apply font-display; }
 }
 
 @layer components {
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand-500 text-white font-semibold text-sm shadow-soft hover:bg-brand-600 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed;
+    @apply inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-brand-500 text-white font-semibold text-sm shadow-soft hover:bg-brand-600 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-white text-gray-700 font-semibold text-sm border border-gray-200 hover:bg-gray-50 active:scale-95 transition-all;
+    @apply inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-white text-gray-700 font-semibold text-sm border border-gray-200 hover:bg-gray-50 active:scale-95 transition-all;
   }
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-red-500 text-white font-semibold text-sm hover:bg-red-600 active:scale-95 transition-all;
+    @apply inline-flex items-center justify-center gap-2 px-4 sm:px-5 py-2.5 rounded-xl bg-red-500 text-white font-semibold text-sm hover:bg-red-600 active:scale-95 transition-all;
   }
   .card {
-    @apply bg-white rounded-2xl shadow-card p-5 border border-gray-100;
+    @apply bg-white rounded-2xl shadow-card p-4 sm:p-5 border border-gray-100;
   }
   .input-field {
     @apply w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-brand-300 focus:border-brand-400 transition-all bg-white;
   }
   .page-title {
-    @apply text-2xl font-display font-bold text-gray-900;
+    @apply text-xl sm:text-2xl font-display font-bold text-gray-900;
   }
   .stat-card {
     @apply bg-white rounded-2xl shadow-card p-5 border border-gray-100;

@@ -72,7 +72,7 @@ export default function VideoPlayer({
           <iframe
             src={documentEmbedUrl}
             title={title}
-            className="w-full h-[70vh] bg-white"
+            className="w-full h-[52vh] sm:h-[70vh] bg-white"
             allow="fullscreen"
           />
         ) : (

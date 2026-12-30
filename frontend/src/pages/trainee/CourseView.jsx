@@ -320,6 +320,7 @@ export default function CourseView() {
   const [tab, setTab] = useState('video')
   const [selectedLesson, setSelectedLesson] = useState(null)
   const [voiceLanguage, setVoiceLanguage] = useState('en')
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
 
   const { data: courseData, isLoading } = useQuery({
     queryKey: ['course', id],
@@ -523,15 +524,40 @@ export default function CourseView() {
           </div>
         </div>
 
-        <div className="flex gap-5 items-start">
+        <div className="flex flex-col lg:flex-row gap-4 lg:gap-5 items-stretch lg:items-start">
+          {/* Mobile chapter toggle */}
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(o => !o)}
+            className="lg:hidden card p-3.5 flex items-center justify-between gap-3 w-full text-left"
+          >
+            <div className="flex items-center gap-2.5 min-w-0">
+              <Layers size={16} className="text-brand-500 flex-shrink-0" />
+              <div className="min-w-0">
+                <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-wide">Chapters & Lessons</p>
+                <p className="text-sm font-semibold text-gray-800 truncate">
+                  {freshSelectedLesson?.title || 'Select a lesson'}
+                </p>
+              </div>
+            </div>
+            <ChevronDown size={18} className={`text-gray-400 flex-shrink-0 transition-transform ${mobileMenuOpen ? 'rotate-180' : ''}`} />
+          </button>
+
           {/* Sidebar */}
-          <div className="w-64 flex-shrink-0 card p-3 sticky top-4 max-h-[80vh] overflow-y-auto">
+          <div className={`${mobileMenuOpen ? 'block' : 'hidden'} lg:block w-full lg:w-64 flex-shrink-0 card p-3 lg:sticky lg:top-4 max-h-[60vh] lg:max-h-[80vh] overflow-y-auto`}>
             <p className="text-xs font-semibold text-gray-400 uppercase tracking-wide px-3 mb-3">Course Content</p>
             {lessons.length === 0 ? (
               <p className="text-xs text-gray-400 px-3 py-4 text-center">No lessons yet</p>
             ) : (
-              <ModuleSidebar modules={modules} lessons={lessons}
-                selectedLesson={freshSelectedLesson} onSelect={handleLessonSelect} />
+              <ModuleSidebar
+                modules={modules}
+                lessons={lessons}
+                selectedLesson={freshSelectedLesson}
+                onSelect={(lesson) => {
+                  handleLessonSelect(lesson)
+                  setMobileMenuOpen(false)
+                }}
+              />
             )}
           </div>
 

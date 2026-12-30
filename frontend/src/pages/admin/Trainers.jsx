@@ -156,8 +156,8 @@ export default function AdminTrainers() {
             {isLoading ? (
                 <div className="flex justify-center py-20"><div className="w-10 h-10 border-4 border-brand-200 border-t-brand-500 rounded-full animate-spin" /></div>
             ) : (
-                <div className="card overflow-hidden p-0">
-                    <table className="w-full text-sm">
+                <div className="card overflow-x-auto p-0">
+                    <table className="w-full text-sm min-w-[640px]">
                         <thead className="bg-gray-50 border-b border-gray-100">
                             <tr className="text-left text-gray-500">
                                 <th className="px-5 py-3 font-medium">Trainer</th>
